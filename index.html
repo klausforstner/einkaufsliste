@@ -591,10 +591,10 @@ $("cfB").onclick=async()=>{
 };
 
 /* ---------- Artikel ---------- */
-function failed(err){console.error(err);toast("Hat nicht geklappt – bitte nochmal versuchen.");loadAll()}
+function failed(err){console.error(err);toast("Hat nicht geklappt: "+((err&&(err.message||err.code))||"Verbindung")+"");loadAll()}
 
 async function addItem(name,qty,cat){
-  if(!cur)return;
+  if(!cur){toast("Liste noch nicht geladen – kurz warten");loadAll();return}
   const k=norm(name),mine=curItems();
   if(mine.some(i=>!i.done&&norm(i.name)===k)){toast(`„${name}“ steht schon drauf`);return}
   const back=mine.find(i=>i.done&&norm(i.name)===k);
@@ -616,13 +616,20 @@ function parseInput(raw){
   if(m){q=m[1].trim();n=m[2].trim()}
   return {q,n};
 }
-$("f").addEventListener("submit",e=>{
-  e.preventDefault();
-  const {q,n}=parseInput($("name").value);if(!n)return;
+function submitAdd(){
+  const {q,n}=parseInput($("name").value);
+  if(!n){$("name").focus();toast("Erst eintippen, was ihr braucht");return}
   const h=hist.find(x=>x.key===norm(n));
   addItem(n,q,h&&h.cat);
   $("name").value="";$("qty").value="";$("name").focus();
-});
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();submitAdd()});
+/* Am Handy: Tippen auf + soll die Tastatur nicht schließen (sonst verrutscht der Knopf unter dem Finger) */
+for(const id of ["qty","name"])$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitAdd()}});
+const plus=document.querySelector(".plus");
+plus.type="button";
+plus.addEventListener("pointerdown",e=>e.preventDefault());
+plus.addEventListener("click",submitAdd);
 $("chips").addEventListener("click",e=>{
   const b=e.target.closest(".chip");if(!b)return;
   const h=hist.find(x=>x.key===b.dataset.k);if(h)addItem(h.name,"",h.cat);
