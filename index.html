@@ -155,6 +155,15 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .chk small{display:block;font-size:13px;color:var(--mute)}
 .btn.danger{background:#b3261e;border-color:#b3261e;color:#fff}
 
+.mem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:56px;padding:6px 6px 6px 16px;border-top:1px solid var(--line)}
+.mem:first-child{border-top:0}
+.mem small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.mem button{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+.hhrow{padding:12px 16px;border-top:1px solid var(--line)}
+.hhrow:first-child{border-top:0}
+.hhrow b{display:block}
+.hhrow small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+
 /* Dialoge */
 .sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.on{display:flex}
@@ -245,6 +254,22 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
       <button class="opt" role="radio" data-t="light"><span class="sw l"><i></i><i></i></span><span>Hell</span><span class="ck"></span></button>
       <button class="opt" role="radio" data-t="dark"><span class="sw d"><i></i><i></i></span><span>Dunkel</span><span class="ck"></span></button>
     </div>
+    <h2>Haushalt</h2>
+    <div class="list acc">
+      <button class="opt" id="hhName"><span>Name</span><span id="hhNameV">–</span></button>
+    </div>
+    <h2>Wer ist im Haushalt</h2>
+    <div class="list" id="memList"></div>
+    <div class="list acc" style="margin-top:8px">
+      <button class="opt" id="addMem"><span>Person hinzufügen</span><span>+</span></button>
+    </div>
+    <div id="adminBox" hidden>
+      <h2>Alle Haushalte (nur für dich)</h2>
+      <div class="list" id="hhList"></div>
+      <div class="list acc" style="margin-top:8px">
+        <button class="opt" id="newHh"><span>Neuen Haushalt anlegen</span><span>+</span></button>
+      </div>
+    </div>
     <h2>Konto</h2>
     <div class="list acc">
       <div class="opt" style="cursor:default"><span>Angemeldet als</span><span id="who"></span></div>
@@ -255,7 +280,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     <div class="list acc">
       <button class="opt out" id="resetBtn"><span>Daten zurücksetzen …</span><span>›</span></button>
     </div>
-    <p class="ver">Der Farbmodus gilt nur auf diesem Gerät. Ein Zurücksetzen gilt für euch beide.</p>
+    <p class="ver">Der Farbmodus gilt nur auf diesem Gerät. Ein Zurücksetzen gilt für den ganzen Haushalt.</p>
   </div>
 </div>
 
@@ -344,7 +369,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 <div class="sheet" id="rsSheet" role="dialog" aria-modal="true" aria-labelledby="rsT">
   <div class="panel">
     <h3 id="rsT">Daten zurücksetzen</h3>
-    <p>Was soll gelöscht werden? Das gilt für euch beide und lässt sich nicht rückgängig machen.</p>
+    <p>Was soll gelöscht werden? Das gilt für den ganzen Haushalt und lässt sich nicht rückgängig machen.</p>
     <div>
       <label class="chk"><input type="checkbox" id="rsL" checked><span>Listen und Artikel<small>Alle Listen werden gelöscht, „Supermarkt“ wird leer neu angelegt</small></span></label>
       <label class="chk"><input type="checkbox" id="rsS" checked><span>Statistik<small>Alle abgeschlossenen Einkäufe</small></span></label>
@@ -353,6 +378,26 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     </div>
     <div class="acts"><span></span><div><button type="button" class="btn" id="rsC">Abbrechen</button><button type="button" class="btn danger" id="rsGo">Löschen</button></div></div>
   </div>
+</div>
+
+<div class="sheet" id="hhSheet" role="dialog" aria-modal="true" aria-labelledby="hhT">
+  <form class="panel" id="hhf">
+    <h3 id="hhT">Person hinzufügen</h3>
+    <p id="hhP"></p>
+    <label id="hhNL">Haushaltsname<input id="hhN" maxlength="60" placeholder="z. B. Familie Huber"></label>
+    <label>Name<input id="hhMN" maxlength="40" required placeholder="z. B. Andrea"></label>
+    <label>E-Mail<input id="hhME" type="email" required autocomplete="off"></label>
+    <p class="note" id="hhM" aria-live="polite"></p>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="hhC">Abbrechen</button><button class="btn pri" id="hhB">Hinzufügen</button></div></div>
+  </form>
+</div>
+
+<div class="sheet" id="hnSheet" role="dialog" aria-modal="true" aria-labelledby="hnT">
+  <form class="panel" id="hnf">
+    <h3 id="hnT">Haushalt umbenennen</h3>
+    <label>Name<input id="hnN" maxlength="60" required></label>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="hnC">Abbrechen</button><button class="btn pri">Speichern</button></div></div>
+  </form>
 </div>
 
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tbtn" hidden>Rückgängig</button></div>
@@ -394,7 +439,7 @@ function guess(name){
 }
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-let items=[],hist=[],lists=[],members={},me=null,editing=null,loaded=false,chan=null;
+let items=[],hist=[],lists=[],members={},memberRows=[],hh=null,isAdmin=false,me=null,editing=null,loaded=false,chan=null;
 let cur=store.get("einkauf.list"),view="list",period=30,purchases=null;
 $("ec").innerHTML=$("bcC").innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
 
@@ -482,7 +527,7 @@ async function onSession(session){
   $("who").textContent=me;
   if(!ok){
     loaded=true;render();$("tabs").hidden=true;$("statBtn").hidden=true;$("shareBtn").hidden=true;
-    status(`${me} ist für diese Liste noch nicht freigeschaltet.`,true);
+    status(`${me} ist noch keinem Haushalt zugeordnet. Bitte jemanden aus dem Haushalt, dich in den Einstellungen hinzuzufügen.`,true);
     $("f").hidden=true;return;
   }
   $("f").hidden=false;$("tabs").hidden=false;$("statBtn").hidden=false;$("shareBtn").hidden=false;status("");
@@ -492,12 +537,14 @@ async function onSession(session){
 
 /* ---------- Daten ---------- */
 async function loadAll(){
-  const [a,b,c,d]=await Promise.all([
+  const [a,b,c,d,e]=await Promise.all([
     sb.from("einkauf_items").select("*").order("created_at"),
     sb.from("einkauf_history").select("*"),
-    sb.from("einkauf_members").select("email,name"),
-    sb.from("einkauf_lists").select("*").order("sort").order("created_at")
+    sb.from("einkauf_members").select("email,name,is_admin").order("name"),
+    sb.from("einkauf_lists").select("*").order("sort").order("created_at"),
+    sb.from("einkauf_households").select("id,name").maybeSingle()
   ]);
+  hh=e.data||null;memberRows=c.data||[];
   if(a.error||d.error){status("Liste konnte nicht geladen werden – Verbindung prüfen.",true);return}
   items=a.data;hist=b.data||[];lists=d.data;
   members=Object.fromEntries((c.data||[]).map(m=>[m.email.toLowerCase(),m.name]));
@@ -506,7 +553,7 @@ async function loadAll(){
     if(!r.error)lists=[r.data];
   }
   if(!lists.some(l=>l.id===cur))setCur(lists[0]&&lists[0].id);
-  loaded=true;status("");render();
+  loaded=true;status("");render();renderHousehold();
   if(view==="stats")loadStats();
 }
 let reloadT;
@@ -728,7 +775,68 @@ function setView(v){
 }
 $("homeBtn").onclick=()=>{if(view==="list")scrollTo({top:0,behavior:"smooth"});else setView("list")};
 $("statBtn").onclick=()=>setView("stats");
-$("setBtn").onclick=()=>setView("settings");
+$("setBtn").onclick=()=>{setView("settings");if(isAdmin)loadHouseholds()};
+
+/* ---------- Haushalt ---------- */
+function renderHousehold(){
+  $("hhNameV").textContent=hh?hh.name:"–";
+  const mine=(me||"").toLowerCase();
+  isAdmin=memberRows.some(m=>m.email.toLowerCase()===mine&&m.is_admin);
+  $("memList").innerHTML=memberRows.map(m=>{
+    const self=m.email.toLowerCase()===mine;
+    return `<div class="mem"><span>${esc(m.name)}${self?" (du)":""}<small>${esc(m.email)}</small></span>${self?"<span></span>":`<button data-e="${esc(m.email)}" aria-label="${esc(m.name)} entfernen">×</button>`}</div>`;
+  }).join("");
+  $("adminBox").hidden=!isAdmin;
+  if(isAdmin&&view==="settings")loadHouseholds();
+}
+async function loadHouseholds(){
+  const {data,error}=await sb.rpc("einkauf_admin_households");
+  if(error){$("hhList").innerHTML=`<div class="hhrow"><small>Konnte nicht geladen werden.</small></div>`;return}
+  $("hhList").innerHTML=data.map(h=>`<div class="hhrow"><b>${esc(h.name)}${hh&&h.id===hh.id?" (deiner)":""}</b><small>${esc(h.members||"noch niemand")}</small></div>`).join("");
+}
+let hhMode="member";
+function openHh(mode){
+  hhMode=mode;$("hhM").textContent="";$("hhN").value="";$("hhMN").value="";$("hhME").value="";
+  const nh=mode==="household";
+  $("hhNL").hidden=!nh;$("hhN").required=nh;
+  $("hhT").textContent=nh?"Neuen Haushalt anlegen":"Person hinzufügen";
+  $("hhP").textContent=nh?"Der neue Haushalt bekommt eigene Listen, Vorschläge und Statistik. Ihr seht gegenseitig nichts voneinander.":`Die Person sieht und bearbeitet alle Listen von „${hh?hh.name:"eurem Haushalt"}“.`;
+  $("hhB").textContent=nh?"Anlegen":"Hinzufügen";
+  openSheet("hhSheet");(nh?$("hhN"):$("hhMN")).focus();
+}
+$("addMem").onclick=()=>openHh("member");
+$("newHh").onclick=()=>openHh("household");
+$("hhC").onclick=()=>closeSheet("hhSheet");
+$("hhf").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("hhB").disabled=true;$("hhM").className="note";$("hhM").textContent="Einen Moment …";
+  const name=$("hhMN").value.trim(),email=$("hhME").value.trim();
+  const r=hhMode==="household"
+    ?await sb.rpc("einkauf_create_household",{p_name:$("hhN").value.trim(),p_email:email,p_member_name:name})
+    :await sb.rpc("einkauf_add_member",{p_email:email,p_name:name});
+  $("hhB").disabled=false;
+  if(r.error){$("hhM").className="note warn";$("hhM").textContent=r.error.message;return}
+  closeSheet("hhSheet");
+  toast(hhMode==="household"?`Haushalt angelegt – ${name} kann sich jetzt mit ${email} anmelden`:`${name} hinzugefügt`);
+  await loadAll();if(isAdmin)loadHouseholds();
+});
+$("memList").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-e]");if(!b)return;
+  const m=memberRows.find(x=>x.email===b.dataset.e);if(!m)return;
+  if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="?";b.setAttribute("aria-label",`Wirklich ${m.name} entfernen?`);toast(`Nochmal tippen, um ${m.name} zu entfernen`);setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="×"}},4000);return}
+  const {error}=await sb.rpc("einkauf_remove_member",{p_email:m.email});
+  if(error)return failed(error);
+  toast(`${m.name} entfernt`);loadAll();
+});
+$("hhName").onclick=()=>{$("hnN").value=hh?hh.name:"";openSheet("hnSheet");$("hnN").focus()};
+$("hnC").onclick=()=>closeSheet("hnSheet");
+$("hnf").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("hnN").value.trim();if(!name||!hh)return;
+  closeSheet("hnSheet");
+  const {error}=await sb.from("einkauf_households").update({name}).eq("id",hh.id);
+  if(error)return failed(error);
+  hh.name=name;renderHousehold();toast("Haushalt umbenannt");
+});
 
 /* ---------- Zurücksetzen ---------- */
 let rsArmed=false,rsT=null;
@@ -828,7 +936,7 @@ $("bcf").addEventListener("submit",async e=>{
   const cat=$("bcC").value,qty=$("bcQ").value.trim(),code=bcCode;
   closeSheet("bcSheet");
   await addItem(name,qty,cat);
-  const r=await sb.from("einkauf_barcodes").upsert({code,name,cat,updated_at:new Date().toISOString()});
+  const r=await sb.from("einkauf_barcodes").upsert({household_id:hh&&hh.id,code,name,cat,updated_at:new Date().toISOString()},{onConflict:"household_id,code"});
   if(r.error)console.error(r.error);
 });
 
