@@ -149,6 +149,12 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .found{display:flex;gap:12px;align-items:center}
 .found .code{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 
+.panel .chk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:16px;color:var(--ink)}
+.chk:first-of-type{border-top:0}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.chk small{display:block;font-size:13px;color:var(--mute)}
+.btn.danger{background:#b3261e;border-color:#b3261e;color:#fff}
+
 /* Dialoge */
 .sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.on{display:flex}
@@ -220,7 +226,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     </section>
     <main id="lists"></main>
     <section class="cart" id="cart" hidden>
-      <div class="head"><h2 id="cartH">Im Wagen</h2><button class="btn" id="clear">Erledigte entfernen</button></div>
+      <div class="head"><h2 id="cartH">Im Wagen</h2><button class="btn" id="clear">Einkauf abschließen</button></div>
       <div class="list" id="cartList"></div>
     </section>
   </div>
@@ -245,7 +251,11 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
       <button class="opt" id="pw"><span>Passwort ändern</span><span>›</span></button>
       <button class="opt out" id="out"><span>Abmelden</span><span></span></button>
     </div>
-    <p class="ver">Der Farbmodus gilt nur auf diesem Gerät.</p>
+    <h2>Daten</h2>
+    <div class="list acc">
+      <button class="opt out" id="resetBtn"><span>Daten zurücksetzen …</span><span>›</span></button>
+    </div>
+    <p class="ver">Der Farbmodus gilt nur auf diesem Gerät. Ein Zurücksetzen gilt für euch beide.</p>
   </div>
 </div>
 
@@ -329,6 +339,20 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
       <div><button type="button" class="btn" id="bcX">Abbrechen</button><button class="btn pri">Hinzufügen</button></div>
     </div>
   </form>
+</div>
+
+<div class="sheet" id="rsSheet" role="dialog" aria-modal="true" aria-labelledby="rsT">
+  <div class="panel">
+    <h3 id="rsT">Daten zurücksetzen</h3>
+    <p>Was soll gelöscht werden? Das gilt für euch beide und lässt sich nicht rückgängig machen.</p>
+    <div>
+      <label class="chk"><input type="checkbox" id="rsL" checked><span>Listen und Artikel<small>Alle Listen werden gelöscht, „Supermarkt“ wird leer neu angelegt</small></span></label>
+      <label class="chk"><input type="checkbox" id="rsS" checked><span>Statistik<small>Alle abgeschlossenen Einkäufe</small></span></label>
+      <label class="chk"><input type="checkbox" id="rsH" checked><span>Vorschläge<small>Die „oft gekauft“-Knöpfe</small></span></label>
+      <label class="chk"><input type="checkbox" id="rsB" checked><span>Gespeicherte Barcodes<small>Selbst benannte gescannte Produkte</small></span></label>
+    </div>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="rsC">Abbrechen</button><button type="button" class="btn danger" id="rsGo">Löschen</button></div></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tbtn" hidden>Rückgängig</button></div>
@@ -689,7 +713,7 @@ $("clear").onclick=async()=>{
   $("clear").disabled=false;
   if(error)return failed(error);
   purchases=null;
-  toast(`${n} Artikel abgeschlossen`);loadAll();
+  toast(`Einkauf abgeschlossen – ${n} Artikel gezählt`);loadAll();
 };
 
 /* ---------- Statistik ---------- */
@@ -705,6 +729,26 @@ function setView(v){
 $("homeBtn").onclick=()=>{if(view==="list")scrollTo({top:0,behavior:"smooth"});else setView("list")};
 $("statBtn").onclick=()=>setView("stats");
 $("setBtn").onclick=()=>setView("settings");
+
+/* ---------- Zurücksetzen ---------- */
+let rsArmed=false,rsT=null;
+function rsDisarm(){rsArmed=false;clearTimeout(rsT);$("rsGo").textContent="Löschen"}
+function rsSel(){return ["rsL","rsS","rsH","rsB"].map(id=>$(id).checked)}
+$("resetBtn").onclick=()=>{for(const id of ["rsL","rsS","rsH","rsB"])$(id).checked=true;rsDisarm();$("rsGo").disabled=false;openSheet("rsSheet")};
+$("rsC").onclick=()=>{rsDisarm();closeSheet("rsSheet")};
+for(const id of ["rsL","rsS","rsH","rsB"])$(id).addEventListener("change",()=>{rsDisarm();$("rsGo").disabled=!rsSel().some(Boolean)});
+$("rsGo").onclick=async()=>{
+  if(!rsArmed){rsArmed=true;$("rsGo").textContent="Wirklich löschen?";rsT=setTimeout(rsDisarm,4000);return}
+  rsDisarm();
+  const [l,st,h,bc]=rsSel();
+  $("rsGo").disabled=true;
+  const {error}=await sb.rpc("einkauf_reset",{p_lists:l,p_history:h,p_stats:st,p_barcodes:bc});
+  $("rsGo").disabled=false;
+  if(error)return failed(error);
+  closeSheet("rsSheet");purchases=null;
+  await loadAll();
+  toast("Zurückgesetzt");
+};
 
 /* ---------- Liste teilen ---------- */
 $("shareBtn").onclick=async()=>{
@@ -824,7 +868,7 @@ function drawStats(){
   const since=period?Date.now()-period*864e5:0;
   const P=purchases.filter(p=>new Date(p.bought_at).getTime()>=since);
   if(!P.length){
-    $("stats").innerHTML=`<div class="empty"><div>${purchases.length?"In diesem Zeitraum wurde noch nichts eingekauft.":"Noch keine Daten. Die Statistik füllt sich, sobald ihr nach dem Einkauf „Erledigte entfernen“ tippt."}</div></div>`;
+    $("stats").innerHTML=`<div class="empty"><div>${purchases.length?"In diesem Zeitraum wurde noch nichts eingekauft.":"Noch keine Daten. Die Statistik füllt sich, sobald ihr nach dem Einkauf „Einkauf abschließen“ tippt."}</div></div>`;
     return;
   }
   const trips=new Set(P.map(p=>p.trip_id)).size;
@@ -867,6 +911,7 @@ function drawStats(){
       <div class="kpi"><b>${fmt(items)}</b><span>Artikel gekauft</span></div>
       <div class="kpi"><b>${fmt(items/trips)}</b><span>Ø Artikel pro Einkauf</span></div>
     </div>
+    <p class="note">Ein Einkauf zählt, sobald ihr „Einkauf abschließen“ tippt. Alle bis dahin abgehakten Artikel gehören dazu.</p>
     <div class="card"><h3>Am häufigsten gekauft</h3><p class="sub">${fmt(distinct)} verschiedene Artikel</p>${bars(top)}</div>
     <div class="card"><h3>Gekaufte Artikel pro ${byMonth?"Monat":"Woche"}</h3>${cols}</div>
     <div class="card"><h3>Nach Gang</h3>${bars(byCat,k=>CAT[k][2])}</div>
