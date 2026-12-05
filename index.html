@@ -164,6 +164,14 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .hhrow b{display:block}
 .hhrow small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 
+.hhchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:2px 0 0;padding:0 12px 0 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}
+.hhchip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hhchip .ar{opacity:.6}
+.hhpick{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hhpick .opt{grid-template-columns:minmax(0,1fr) 28px;padding-left:16px}
+.hhrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.hhrow .btn{min-height:40px;font-size:14px}
+
 /* Dialoge */
 .sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.on{display:flex}
@@ -214,7 +222,10 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 <!-- App -->
 <div id="app" hidden>
   <header>
-    <h1 id="title">Einkaufsliste</h1>
+    <div>
+      <h1 id="title">Einkaufsliste</h1>
+      <button class="hhchip" id="hhChip" hidden aria-label="Haushalt wechseln"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span id="hhChipN"></span><span class="ar">▾</span></button>
+    </div>
     <div class="hr">
       <div class="count" id="count" aria-live="polite"></div>
       <button class="ico" id="shareBtn" aria-label="Liste teilen"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
@@ -257,6 +268,8 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     <h2>Haushalt</h2>
     <div class="list acc">
       <button class="opt" id="hhName"><span>Name</span><span id="hhNameV">–</span></button>
+      <button class="opt" id="hhSwitch" hidden><span>Haushalt wechseln</span><span>›</span></button>
+      <button class="opt out" id="hhLeave" hidden><span>Diesen Haushalt verlassen</span><span></span></button>
     </div>
     <h2>Wer ist im Haushalt</h2>
     <div class="list" id="memList"></div>
@@ -387,6 +400,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     <label id="hhNL">Haushaltsname<input id="hhN" maxlength="60" placeholder="z. B. Familie Huber"></label>
     <label>Name<input id="hhMN" maxlength="40" required placeholder="z. B. Andrea"></label>
     <label>E-Mail<input id="hhME" type="email" required autocomplete="off"></label>
+    <label class="chk" id="hhJoinL"><input type="checkbox" id="hhJoin"><span>Ich bin auch dabei<small>Du kannst dann oben zwischen den Haushalten wechseln</small></span></label>
     <p class="note" id="hhM" aria-live="polite"></p>
     <div class="acts"><span></span><div><button type="button" class="btn" id="hhC">Abbrechen</button><button class="btn pri" id="hhB">Hinzufügen</button></div></div>
   </form>
@@ -398,6 +412,22 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     <label>Name<input id="hnN" maxlength="60" required></label>
     <div class="acts"><span></span><div><button type="button" class="btn" id="hnC">Abbrechen</button><button class="btn pri">Speichern</button></div></div>
   </form>
+</div>
+
+<div class="sheet" id="swSheet" role="dialog" aria-modal="true" aria-labelledby="swT">
+  <div class="panel">
+    <h3 id="swT">Haushalt wechseln</h3>
+    <div class="hhpick" id="swList" role="radiogroup"></div>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="swC">Schließen</button></div></div>
+  </div>
+</div>
+
+<div class="sheet" id="lvSheet" role="dialog" aria-modal="true" aria-labelledby="lvT">
+  <div class="panel">
+    <h3 id="lvT">Haushalt verlassen?</h3>
+    <p id="lvP"></p>
+    <div class="acts"><span></span><div><button type="button" class="btn" id="lvC">Abbrechen</button><button type="button" class="btn danger" id="lvB">Verlassen</button></div></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tbtn" hidden>Rückgängig</button></div>
@@ -439,7 +469,7 @@ function guess(name){
 }
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-let items=[],hist=[],lists=[],members={},memberRows=[],hh=null,isAdmin=false,me=null,editing=null,loaded=false,chan=null;
+let items=[],hist=[],lists=[],members={},memberRows=[],hh=null,myHhs=[],isAdmin=false,me=null,editing=null,loaded=false,chan=null;
 let cur=store.get("einkauf.list"),view="list",period=30,purchases=null;
 $("ec").innerHTML=$("bcC").innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
 
@@ -537,14 +567,16 @@ async function onSession(session){
 
 /* ---------- Daten ---------- */
 async function loadAll(){
-  const [a,b,c,d,e]=await Promise.all([
+  const [a,b,c,d,e,f]=await Promise.all([
     sb.from("einkauf_items").select("*").order("created_at"),
     sb.from("einkauf_history").select("*"),
     sb.from("einkauf_members").select("email,name,is_admin").order("name"),
     sb.from("einkauf_lists").select("*").order("sort").order("created_at"),
-    sb.from("einkauf_households").select("id,name").maybeSingle()
+    sb.from("einkauf_households").select("id,name,created_at").order("created_at"),
+    sb.rpc("einkauf_my_household")
   ]);
-  hh=e.data||null;memberRows=c.data||[];
+  myHhs=e.data||[];
+  hh=myHhs.find(x=>x.id===f.data)||myHhs[0]||null;memberRows=c.data||[];
   if(a.error||d.error){status("Liste konnte nicht geladen werden – Verbindung prüfen.",true);return}
   items=a.data;hist=b.data||[];lists=d.data;
   members=Object.fromEntries((c.data||[]).map(m=>[m.email.toLowerCase(),m.name]));
@@ -552,7 +584,7 @@ async function loadAll(){
     const r=await sb.from("einkauf_lists").insert({name:"Supermarkt"}).select().single();
     if(!r.error)lists=[r.data];
   }
-  if(!lists.some(l=>l.id===cur))setCur(lists[0]&&lists[0].id);
+  if(!lists.some(l=>l.id===cur)){const saved=store.get("einkauf.list."+(hh?hh.id:""));setCur(lists.some(l=>l.id===saved)?saved:(lists[0]&&lists[0].id))}
   loaded=true;status("");render();renderHousehold();
   if(view==="stats")loadStats();
 }
@@ -567,7 +599,7 @@ function subscribe(){
     .subscribe();
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chan)loadAll()});
-function setCur(id){cur=id;if(id)store.set("einkauf.list",id)}
+function setCur(id){cur=id;if(id)store.set("einkauf.list."+(hh?hh.id:""),id)}
 const curItems=()=>items.filter(i=>i.list_id===cur);
 
 /* ---------- Anzeige Liste ---------- */
@@ -780,6 +812,9 @@ $("setBtn").onclick=()=>{setView("settings");if(isAdmin)loadHouseholds()};
 /* ---------- Haushalt ---------- */
 function renderHousehold(){
   $("hhNameV").textContent=hh?hh.name:"–";
+  const multi=myHhs.length>1;
+  $("hhChip").hidden=!multi;$("hhChipN").textContent=hh?hh.name:"";
+  $("hhSwitch").hidden=!multi;$("hhLeave").hidden=!multi;
   const mine=(me||"").toLowerCase();
   isAdmin=memberRows.some(m=>m.email.toLowerCase()===mine&&m.is_admin);
   $("memList").innerHTML=memberRows.map(m=>{
@@ -792,13 +827,13 @@ function renderHousehold(){
 async function loadHouseholds(){
   const {data,error}=await sb.rpc("einkauf_admin_households");
   if(error){$("hhList").innerHTML=`<div class="hhrow"><small>Konnte nicht geladen werden.</small></div>`;return}
-  $("hhList").innerHTML=data.map(h=>`<div class="hhrow"><b>${esc(h.name)}${hh&&h.id===hh.id?" (deiner)":""}</b><small>${esc(h.members||"noch niemand")}</small></div>`).join("");
+  $("hhList").innerHTML=data.map(h=>`<div class="hhrow"><span><b>${esc(h.name)}${hh&&h.id===hh.id?" (gerade offen)":h.is_mine?" (du bist dabei)":""}</b><small>${esc(h.members||"noch niemand")}</small></span>${h.is_mine?"<span></span>":`<button class="btn" data-join="${esc(h.id)}">Beitreten</button>`}</div>`).join("");
 }
 let hhMode="member";
 function openHh(mode){
   hhMode=mode;$("hhM").textContent="";$("hhN").value="";$("hhMN").value="";$("hhME").value="";
   const nh=mode==="household";
-  $("hhNL").hidden=!nh;$("hhN").required=nh;
+  $("hhNL").hidden=!nh;$("hhN").required=nh;$("hhJoinL").hidden=!nh;$("hhJoin").checked=false;
   $("hhT").textContent=nh?"Neuen Haushalt anlegen":"Person hinzufügen";
   $("hhP").textContent=nh?"Der neue Haushalt bekommt eigene Listen, Vorschläge und Statistik. Ihr seht gegenseitig nichts voneinander.":`Die Person sieht und bearbeitet alle Listen von „${hh?hh.name:"eurem Haushalt"}“.`;
   $("hhB").textContent=nh?"Anlegen":"Hinzufügen";
@@ -812,7 +847,7 @@ $("hhf").addEventListener("submit",async e=>{
   $("hhB").disabled=true;$("hhM").className="note";$("hhM").textContent="Einen Moment …";
   const name=$("hhMN").value.trim(),email=$("hhME").value.trim();
   const r=hhMode==="household"
-    ?await sb.rpc("einkauf_create_household",{p_name:$("hhN").value.trim(),p_email:email,p_member_name:name})
+    ?await sb.rpc("einkauf_create_household",{p_name:$("hhN").value.trim(),p_email:email,p_member_name:name,p_join:$("hhJoin").checked})
     :await sb.rpc("einkauf_add_member",{p_email:email,p_name:name});
   $("hhB").disabled=false;
   if(r.error){$("hhM").className="note warn";$("hhM").textContent=r.error.message;return}
@@ -836,6 +871,44 @@ $("hnf").addEventListener("submit",async e=>{
   const {error}=await sb.from("einkauf_households").update({name}).eq("id",hh.id);
   if(error)return failed(error);
   hh.name=name;renderHousehold();toast("Haushalt umbenannt");
+});
+
+/* ---------- Haushalt wechseln / verlassen / beitreten ---------- */
+function openSwitch(){
+  $("swList").innerHTML=myHhs.map(h=>`<button class="opt" role="radio" aria-checked="${hh&&h.id===hh.id}" data-h="${esc(h.id)}"><span>${esc(h.name)}</span><span class="ck"></span></button>`).join("");
+  openSheet("swSheet");
+}
+$("hhChip").onclick=openSwitch;
+$("hhSwitch").onclick=openSwitch;
+$("swC").onclick=()=>closeSheet("swSheet");
+$("swList").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-h]");if(!b)return;
+  closeSheet("swSheet");
+  if(hh&&b.dataset.h===hh.id)return;
+  await switchTo(b.dataset.h);
+});
+async function switchTo(id){
+  const {error}=await sb.rpc("einkauf_switch_household",{p_h:id});
+  if(error)return failed(error);
+  items=[];lists=[];hist=[];purchases=null;cur=null;loaded=false;render();
+  await loadAll();
+  if(hh)toast(`Haushalt „${hh.name}“`);
+}
+$("hhLeave").onclick=()=>{$("lvT").textContent=`„${hh?hh.name:""}“ verlassen?`;$("lvP").textContent="Du siehst die Listen dieses Haushalts dann nicht mehr. Die anderen Mitglieder behalten alles.";openSheet("lvSheet")};
+$("lvC").onclick=()=>closeSheet("lvSheet");
+$("lvB").onclick=async()=>{
+  closeSheet("lvSheet");const name=hh?hh.name:"";
+  const {error}=await sb.rpc("einkauf_leave_household");
+  if(error)return failed(error);
+  items=[];lists=[];purchases=null;cur=null;
+  await loadAll();toast(`„${name}“ verlassen`);
+};
+$("hhList").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-join]");if(!b)return;
+  b.disabled=true;
+  const {error}=await sb.rpc("einkauf_admin_join",{p_h:b.dataset.join});
+  if(error){b.disabled=false;return failed(error)}
+  await loadAll();loadHouseholds();toast("Beigetreten – oben kannst du jetzt wechseln");
 });
 
 /* ---------- Zurücksetzen ---------- */
@@ -876,34 +949,103 @@ $("shareBtn").onclick=async()=>{
   catch(e){toast("Teilen hat nicht geklappt")}
 };
 
-/* ---------- Barcode-Scanner ---------- */
+/* ---------- Barcode-Scanner (schnell) ----------
+   - Android/Chrome: eingebauter BarcodeDetector (sehr schnell)
+   - iPhone/sonst: ZXing nur für Strichcodes, nur der Bereich im Rahmen, ca. 15 Versuche pro Sekunde
+   - Bibliothek wird schon im Hintergrund geladen, Produkt-Suche läuft parallel */
 const ZX_URL="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
-let zxLoad=null,scanCtl=null,bcCode=null,bcKnown=false;
+const FORMATS=["ean_13","ean_8","upc_a","upc_e"];
+let zxLoad=null,bcCode=null,bcKnown=false;
+let scan={on:false,stream:null,timer:0,engine:null,canvas:null,ctx:null};
+let nativeDet=null,nativeChecked=false;
 function loadZX(){
   if(window.ZXingBrowser)return Promise.resolve();
-  return zxLoad||(zxLoad=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=ZX_URL;sc.onload=res;sc.onerror=()=>{zxLoad=null;rej(new Error("load"))};document.head.appendChild(sc)}));
+  return zxLoad||(zxLoad=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=ZX_URL;sc.async=true;sc.onload=res;sc.onerror=()=>{zxLoad=null;rej(new Error("load"))};document.head.appendChild(sc)}));
 }
-function stopScan(){try{scanCtl&&scanCtl.stop()}catch(e){}scanCtl=null;$("scanSheet").classList.remove("on")}
+async function getNative(){
+  if(nativeChecked)return nativeDet;nativeChecked=true;
+  try{
+    if("BarcodeDetector" in window){
+      const sup=await BarcodeDetector.getSupportedFormats();
+      const f=FORMATS.filter(x=>sup.includes(x));
+      if(f.length)nativeDet=new BarcodeDetector({formats:f});
+    }
+  }catch(e){nativeDet=null}
+  return nativeDet;
+}
+/* Im Hintergrund vorbereiten, damit der erste Scan nicht warten muss */
+function prepareScanner(){
+  getNative().then(d=>{if(!d)loadZX().catch(()=>{})});
+}
+(window.requestIdleCallback||(f=>setTimeout(f,1500)))(prepareScanner);
+
+function stopScan(){
+  scan.on=false;clearTimeout(scan.timer);
+  if(scan.stream){scan.stream.getTracks().forEach(t=>t.stop());scan.stream=null}
+  $("scanVideo").srcObject=null;
+  $("scanSheet").classList.remove("on");
+}
 $("scanClose").onclick=stopScan;
 $("scanBtn").onclick=startScan;
+
 async function startScan(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Kamera wird hier nicht unterstützt");return}
   $("scanMsg").textContent="Kamera wird gestartet …";$("scanSheet").classList.add("on");
-  try{await loadZX()}catch(e){stopScan();toast("Scanner konnte nicht geladen werden");return}
-  try{
-    const reader=new ZXingBrowser.BrowserMultiFormatReader();
-    scanCtl=await reader.decodeFromConstraints({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}},$("scanVideo"),(res)=>{
-      if(!res||!scanCtl)return;
-      const code=res.getText();
-      if(!/^[0-9]{6,14}$/.test(code))return;
-      stopScan();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
-      onCode(code);
-    });
-    $("scanMsg").textContent="Barcode in den Rahmen halten";
-  }catch(e){
-    stopScan();
-    toast(e&&e.name==="NotAllowedError"?"Kein Kamerazugriff – in den Einstellungen erlauben":"Kamera konnte nicht gestartet werden");
+  scan.on=true;
+  /* Kamera und Erkennung gleichzeitig vorbereiten */
+  const camP=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+  const engP=(async()=>{const d=await getNative();if(d)return {type:"native",det:d};await loadZX();return {type:"zx",det:new ZXingBrowser.BrowserMultiFormatOneDReader()}})();
+  let stream;
+  try{stream=await camP}catch(e){
+    stopScan();toast(e&&e.name==="NotAllowedError"?"Kein Kamerazugriff – in den Einstellungen erlauben":"Kamera konnte nicht gestartet werden");return;
   }
+  if(!scan.on){stream.getTracks().forEach(t=>t.stop());return}
+  scan.stream=stream;
+  /* Dauer-Autofokus, wo das Handy es kann */
+  try{const tr=stream.getVideoTracks()[0];const c=tr.getCapabilities&&tr.getCapabilities();
+    if(c&&c.focusMode&&c.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]});}catch(e){}
+  const v=$("scanVideo");v.srcObject=stream;
+  try{await v.play()}catch(e){}
+  try{scan.engine=await engP}catch(e){stopScan();toast("Scanner konnte nicht geladen werden");return}
+  if(!scan.on)return;
+  $("scanMsg").textContent="Barcode in den Rahmen halten";
+  if(!scan.canvas){scan.canvas=document.createElement("canvas");scan.ctx=scan.canvas.getContext("2d",{willReadFrequently:true})}
+  if(scan.engine.type==="zx"&&!scan.hard){const h=new Map();h.set(3,true);scan.hard=new ZXingBrowser.BrowserMultiFormatOneDReader(h)}
+  scan.n=0;tick();
+}
+
+/* Meist nur den Bereich im Rahmen auswerten (Mitte, 80 % Breite, 40 % Höhe), jedes 4. Mal das ganze Bild.
+   Nicht verkleinern: das verschmiert die Striche und kostet Treffer. */
+function grab(full){
+  const v=$("scanVideo"),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return null;
+  const sw=full?vw:Math.round(vw*.8),sh=full?vh:Math.round(vh*.4),sx=Math.round((vw-sw)/2),sy=Math.round((vh-sh)/2);
+  const scale=Math.min(1,1920/sw);
+  const c=scan.canvas;c.width=Math.round(sw*scale);c.height=Math.round(sh*scale);
+  scan.ctx.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);
+  return c;
+}
+async function tick(){
+  if(!scan.on)return;
+  let code=null;
+  try{
+    const n=scan.n++;
+    const c=grab(n%4===3);
+    if(c){
+      if(scan.engine.type==="native"){
+        const r=await scan.engine.det.detect(c);
+        if(r&&r.length)code=r[0].rawValue;
+      }else{
+        /* jedes 3. Mal gründlicher suchen (langsamer, findet aber auch unscharfe Codes) */
+        const rd=n%3===2?scan.hard:scan.engine.det;
+        try{code=rd.decodeFromCanvas(c).getText()}catch(e){/* nichts gefunden */}
+      }
+    }
+  }catch(e){}
+  if(code&&/^[0-9]{6,14}$/.test(code)){
+    stopScan();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+    onCode(code);return;
+  }
+  scan.timer=setTimeout(tick,scan.engine.type==="native"?40:60);
 }
 const OFF_CAT=[["en:beverages","getr"],["en:dairies","milch"],["en:cheeses","milch"],["en:eggs","milch"],["en:meats","fleisch"],["en:fishes","fleisch"],["en:breads","brot"],["en:frozen-foods","tk"],["en:snacks","suess"],["en:sweet-snacks","suess"],["en:chocolates","suess"],["en:fruits","obst"],["en:vegetables","obst"],["en:cereals-and-potatoes","vorrat"],["en:condiments","vorrat"],["en:sauces","vorrat"],["en:pastas","vorrat"],["en:canned-foods","vorrat"]];
 async function lookupOFF(code){
@@ -922,11 +1064,19 @@ async function onCode(code){
   bcCode=code;bcKnown=false;
   $("bcCode").textContent="Barcode "+code;$("bcQ").value="";$("bcN").value="";$("bcC").value="sonst";
   $("bcT").textContent="Suche Produkt …";$("bcInfo").textContent="";openSheet("bcSheet");
+  const offP=offCached(code);
   const {data}=await sb.from("einkauf_barcodes").select("name,cat").eq("code",code).maybeSingle();
+  if(bcCode!==code)return;
   if(data){bcKnown=true;$("bcT").textContent="Kennen wir schon";$("bcN").value=data.name;$("bcC").value=CAT[data.cat]?data.cat:"sonst";return}
-  const off=await lookupOFF(code);
+  const off=await offP;
+  if(bcCode!==code)return;
   if(off){$("bcT").textContent="Produkt gefunden";$("bcInfo").textContent=off.brand?`Marke: ${off.brand} · Du kannst den Namen kürzen, die App merkt ihn sich.`:"Du kannst den Namen kürzen, die App merkt ihn sich.";$("bcN").value=off.name;$("bcC").value=off.cat}
   else{$("bcT").textContent="Produkt unbekannt";$("bcInfo").textContent="Gib einmal einen Namen ein – beim nächsten Scan kennt die App das Produkt.";$("bcC").value="sonst";setTimeout(()=>$("bcN").focus(),50)}
+}
+function offCached(code){
+  const k="einkauf.off."+code,c=store.get(k);
+  if(c){try{return Promise.resolve(JSON.parse(c))}catch(e){}}
+  return lookupOFF(code).then(r=>{if(r)store.set(k,JSON.stringify(r));return r});
 }
 $("bcN").addEventListener("input",()=>{if(!bcKnown&&$("bcC").value==="sonst")$("bcC").value=guess($("bcN").value)});
 $("bcX").onclick=()=>closeSheet("bcSheet");
