@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
-.wrap{max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) max(4vw,14px) 120px}
+.wrap{max-width:640px;margin:0 auto;padding:env(safe-area-inset-top) max(4vw,14px) calc(130px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -43,7 +43,9 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .tab.new{color:var(--acc);border-style:dashed}
 
 .add{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
-.add form{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:8px}
+.add form{display:grid;grid-template-columns:60px minmax(0,1fr) 52px 52px;gap:8px}
+.scan{height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);display:grid;place-items:center;cursor:pointer}
+.scan svg,.nav svg,.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .add input{height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:17px;outline:none}
 .add input:focus-visible{border-color:var(--acc)}
 #qty{text-align:center;padding:0 6px}
@@ -128,6 +130,25 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .acc .opt.out{color:var(--acc);font-weight:500}
 .ver{text-align:center;font-size:13px;color:var(--mute);margin-top:28px}
 
+/* Navigation unten */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(4vw,10px) calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
+.nav button{border:0;background:none;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mute);cursor:pointer;border-radius:12px}
+.nav button[aria-current=page]{color:var(--acc);font-weight:700}
+.nav button[aria-current=page] svg{stroke-width:2.4}
+
+/* Scanner */
+.scanSheet{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column}
+.scanSheet.on{display:flex}
+.scanSheet video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scanSheet .frame{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(78vw,340px);aspect-ratio:16/9;border-radius:18px;box-shadow:0 0 0 100vmax rgb(0 0 0/.55);outline:3px solid #fff}
+.scanSheet .frame::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:#ff6a4d;animation:scanl 1.6s ease-in-out infinite alternate}
+@keyframes scanl{from{transform:translateY(-34px)}to{transform:translateY(34px)}}
+.scanSheet .bar2{position:absolute;left:0;right:0;bottom:0;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;color:#fff;text-align:center}
+.scanSheet .bar2 p{margin:0;font-size:15px;opacity:.9}
+.scanSheet .bar2 button{min-height:48px;padding:0 28px;border-radius:14px;border:0;background:#fff;color:#111;font-size:16px;font-weight:700;cursor:pointer}
+.found{display:flex;gap:12px;align-items:center}
+.found .code{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+
 /* Dialoge */
 .sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
 .sheet.on{display:flex}
@@ -140,7 +161,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .acts div{display:flex;gap:8px}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:12px;z-index:30;max-width:calc(100% - 28px);font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;gap:12px;z-index:30;max-width:calc(100% - 28px);font-size:15px}
 .toast.on{display:flex}
 .toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 8px;cursor:pointer}
 
@@ -181,8 +202,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     <h1 id="title">Einkaufsliste</h1>
     <div class="hr">
       <div class="count" id="count" aria-live="polite"></div>
-      <button class="ico" id="statBtn" aria-label="Statistik" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></button>
-      <button class="ico" id="setBtn" aria-label="Einstellungen" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="ico" id="shareBtn" aria-label="Liste teilen"><svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
     </div>
   </header>
 
@@ -192,6 +212,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
       <form id="f" autocomplete="off">
         <input id="qty" placeholder="Menge" aria-label="Menge">
         <input id="name" placeholder="Was brauchen wir?" aria-label="Artikel" enterkeyhint="done">
+        <button type="button" class="scan" id="scanBtn" aria-label="Barcode scannen"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg></button>
         <button class="plus" aria-label="Hinzufügen">+</button>
       </form>
       <div class="chips" id="chips" aria-label="Oft gekauft"></div>
@@ -281,6 +302,35 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
   </form>
 </div>
 
+<nav class="nav" id="nav" aria-label="Bereiche" hidden>
+  <button id="homeBtn" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Liste</button>
+  <button id="statBtn"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</button>
+  <button id="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
+</nav>
+
+<div class="scanSheet" id="scanSheet" role="dialog" aria-modal="true" aria-label="Barcode scannen">
+  <video id="scanVideo" playsinline muted></video>
+  <div class="frame" aria-hidden="true"></div>
+  <div class="bar2"><p id="scanMsg">Barcode in den Rahmen halten</p><button type="button" id="scanClose">Abbrechen</button></div>
+</div>
+
+<div class="sheet" id="bcSheet" role="dialog" aria-modal="true" aria-labelledby="bcT">
+  <form class="panel" id="bcf">
+    <h3 id="bcT">Gescannt</h3>
+    <p id="bcInfo"></p>
+    <div class="row">
+      <label>Menge<input id="bcQ"></label>
+      <label>Artikel<input id="bcN" required maxlength="120"></label>
+    </div>
+    <label>Gang<select id="bcC"></select></label>
+    <p class="found"><span class="code" id="bcCode"></span></p>
+    <div class="acts">
+      <button type="button" class="btn" id="bcAgain">Nochmal scannen</button>
+      <div><button type="button" class="btn" id="bcX">Abbrechen</button><button class="btn pri">Hinzufügen</button></div>
+    </div>
+  </form>
+</div>
+
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tbtn" hidden>Rückgängig</button></div>
 </div>
 
@@ -322,7 +372,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 
 let items=[],hist=[],lists=[],members={},me=null,editing=null,loaded=false,chan=null;
 let cur=store.get("einkauf.list"),view="list",period=30,purchases=null;
-$("ec").innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
+$("ec").innerHTML=$("bcC").innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
 
 function status(msg,warn){const s=$("status");s.textContent=msg||"";s.className="note"+(warn?" warn":"");s.hidden=!msg}
 let tT;
@@ -390,7 +440,7 @@ $("pwf").addEventListener("submit",async e=>{
 });
 
 sb.auth.onAuthStateChange((ev,session)=>{
-  if(ev==="PASSWORD_RECOVERY"){recovering=true;$("login").hidden=true;$("app").hidden=true;$("reset").hidden=false;$("rW").focus();return}
+  if(ev==="PASSWORD_RECOVERY"){recovering=true;$("login").hidden=true;$("app").hidden=true;$("nav").hidden=true;$("reset").hidden=false;$("rW").focus();return}
   setTimeout(()=>onSession(session),0);
 });
 
@@ -399,19 +449,19 @@ async function onSession(session){
   if(!session){
     me=null;if(chan){sb.removeChannel(chan);chan=null}
     items=[];hist=[];lists=[];purchases=null;loaded=false;if(view!=="list")setView("list");
-    $("app").hidden=true;$("login").hidden=false;setMode(false);return;
+    $("app").hidden=true;$("nav").hidden=true;$("login").hidden=false;setMode(false);return;
   }
   if(me===session.user.email&&chan)return;
   me=session.user.email;
   const {data:ok}=await sb.rpc("einkauf_is_member");
-  $("login").hidden=true;$("app").hidden=false;
+  $("login").hidden=true;$("app").hidden=false;$("nav").hidden=false;
   $("who").textContent=me;
   if(!ok){
-    loaded=true;render();$("tabs").hidden=true;$("statBtn").hidden=true;$("setBtn").hidden=false;
+    loaded=true;render();$("tabs").hidden=true;$("statBtn").hidden=true;$("shareBtn").hidden=true;
     status(`${me} ist für diese Liste noch nicht freigeschaltet.`,true);
     $("f").hidden=true;return;
   }
-  $("f").hidden=false;$("tabs").hidden=false;$("statBtn").hidden=false;status("");
+  $("f").hidden=false;$("tabs").hidden=false;$("statBtn").hidden=false;$("shareBtn").hidden=false;status("");
   await loadAll();
   subscribe();
 }
@@ -471,7 +521,7 @@ function render(){
   const mine=curItems(),open=mine.filter(i=>!i.done),done=mine.filter(i=>i.done);
   $("count").innerHTML=open.length&&view==="list"?`<b>${open.length}</b> offen`:"";
   const ln=lists.find(l=>l.id===cur);
-  $("name").placeholder=ln?`Auf „${ln.name}“ setzen …`:"Was brauchen wir?";
+  $("name").placeholder="Was brauchen wir?";
   if(!loaded)$("lists").innerHTML="";
   else if(!open.length){
     $("lists").innerHTML=`<div class="empty"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="6" width="76" height="80" rx="8" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/><g stroke="var(--line)" stroke-width="4" stroke-linecap="round"><path d="M38 28h44M38 44h36M38 60h28"/></g><circle cx="92" cy="70" r="16" fill="var(--acc)"/><path d="M85 70l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div>${done.length?"Alles im Wagen!":"Die Liste ist leer – oben eintippen oder einen Vorschlag antippen."}</div></div>`;
@@ -638,14 +688,98 @@ $("clear").onclick=async()=>{
 /* ---------- Statistik ---------- */
 function setView(v){
   view=v;
-  for(const [b,n] of [["statBtn","stats"],["setBtn","settings"]]){$(b).classList.toggle("on",view===n);$(b).setAttribute("aria-pressed",view===n)}
+  for(const [b,n] of [["homeBtn","list"],["statBtn","stats"],["setBtn","settings"]]){if(view===n)$(b).setAttribute("aria-current","page");else $(b).removeAttribute("aria-current")}
+  $("shareBtn").hidden=view!=="list"||$("f").hidden;
   $("listView").hidden=view!=="list";$("statView").hidden=view!=="stats";$("setView").hidden=view!=="settings";
   $("title").textContent={list:"Einkaufsliste",stats:"Statistik",settings:"Einstellungen"}[view];
   render();if(view==="stats")loadStats();
   scrollTo(0,0);
 }
-$("statBtn").onclick=()=>setView(view==="stats"?"list":"stats");
-$("setBtn").onclick=()=>setView(view==="settings"?"list":"settings");
+$("homeBtn").onclick=()=>{if(view==="list")scrollTo({top:0,behavior:"smooth"});else setView("list")};
+$("statBtn").onclick=()=>setView("stats");
+$("setBtn").onclick=()=>setView("settings");
+
+/* ---------- Liste teilen ---------- */
+$("shareBtn").onclick=async()=>{
+  const l=lists.find(x=>x.id===cur);const open=curItems().filter(i=>!i.done);
+  if(!open.length){toast("Die Liste ist leer");return}
+  const parts=[`Einkaufsliste${l?" – "+l.name:""}`];
+  for(const [id,label] of CATS){
+    const g=open.filter(i=>(CAT[i.cat]?i.cat:"sonst")===id);if(!g.length)continue;
+    parts.push("",label+":");
+    for(const i of g)parts.push(`• ${i.qty?i.qty+" ":""}${i.name}${i.note?" ("+i.note+")":""}`);
+  }
+  const text=parts.join("\n");
+  if(navigator.share){
+    try{await navigator.share({title:parts[0],text});return}catch(e){if(e&&e.name==="AbortError")return}
+  }
+  try{await navigator.clipboard.writeText(text);toast("Liste in die Zwischenablage kopiert")}
+  catch(e){toast("Teilen hat nicht geklappt")}
+};
+
+/* ---------- Barcode-Scanner ---------- */
+const ZX_URL="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
+let zxLoad=null,scanCtl=null,bcCode=null,bcKnown=false;
+function loadZX(){
+  if(window.ZXingBrowser)return Promise.resolve();
+  return zxLoad||(zxLoad=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=ZX_URL;sc.onload=res;sc.onerror=()=>{zxLoad=null;rej(new Error("load"))};document.head.appendChild(sc)}));
+}
+function stopScan(){try{scanCtl&&scanCtl.stop()}catch(e){}scanCtl=null;$("scanSheet").classList.remove("on")}
+$("scanClose").onclick=stopScan;
+$("scanBtn").onclick=startScan;
+async function startScan(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Kamera wird hier nicht unterstützt");return}
+  $("scanMsg").textContent="Kamera wird gestartet …";$("scanSheet").classList.add("on");
+  try{await loadZX()}catch(e){stopScan();toast("Scanner konnte nicht geladen werden");return}
+  try{
+    const reader=new ZXingBrowser.BrowserMultiFormatReader();
+    scanCtl=await reader.decodeFromConstraints({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}},$("scanVideo"),(res)=>{
+      if(!res||!scanCtl)return;
+      const code=res.getText();
+      if(!/^[0-9]{6,14}$/.test(code))return;
+      stopScan();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+      onCode(code);
+    });
+    $("scanMsg").textContent="Barcode in den Rahmen halten";
+  }catch(e){
+    stopScan();
+    toast(e&&e.name==="NotAllowedError"?"Kein Kamerazugriff – in den Einstellungen erlauben":"Kamera konnte nicht gestartet werden");
+  }
+}
+const OFF_CAT=[["en:beverages","getr"],["en:dairies","milch"],["en:cheeses","milch"],["en:eggs","milch"],["en:meats","fleisch"],["en:fishes","fleisch"],["en:breads","brot"],["en:frozen-foods","tk"],["en:snacks","suess"],["en:sweet-snacks","suess"],["en:chocolates","suess"],["en:fruits","obst"],["en:vegetables","obst"],["en:cereals-and-potatoes","vorrat"],["en:condiments","vorrat"],["en:sauces","vorrat"],["en:pastas","vorrat"],["en:canned-foods","vorrat"]];
+async function lookupOFF(code){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
+  try{
+    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,brands,categories_tags`,{signal:ctl.signal});
+    const j=await r.json();if(j.status!==1||!j.product)return null;
+    const pr=j.product;const name=(pr.product_name_de||pr.product_name||"").trim();if(!name)return null;
+    const tags=pr.categories_tags||[];let cat=null;
+    for(const [tag,c] of OFF_CAT)if(tags.includes(tag)){cat=c;break}
+    const brand=(pr.brands||"").split(",")[0].trim();
+    return {name,cat:cat||guess(name),brand};
+  }catch(e){return null}finally{clearTimeout(t)}
+}
+async function onCode(code){
+  bcCode=code;bcKnown=false;
+  $("bcCode").textContent="Barcode "+code;$("bcQ").value="";$("bcN").value="";$("bcC").value="sonst";
+  $("bcT").textContent="Suche Produkt …";$("bcInfo").textContent="";openSheet("bcSheet");
+  const {data}=await sb.from("einkauf_barcodes").select("name,cat").eq("code",code).maybeSingle();
+  if(data){bcKnown=true;$("bcT").textContent="Kennen wir schon";$("bcN").value=data.name;$("bcC").value=CAT[data.cat]?data.cat:"sonst";return}
+  const off=await lookupOFF(code);
+  if(off){$("bcT").textContent="Produkt gefunden";$("bcInfo").textContent=off.brand?`Marke: ${off.brand} · Du kannst den Namen kürzen, die App merkt ihn sich.`:"Du kannst den Namen kürzen, die App merkt ihn sich.";$("bcN").value=off.name;$("bcC").value=off.cat}
+  else{$("bcT").textContent="Produkt unbekannt";$("bcInfo").textContent="Gib einmal einen Namen ein – beim nächsten Scan kennt die App das Produkt.";$("bcC").value="sonst";setTimeout(()=>$("bcN").focus(),50)}
+}
+$("bcN").addEventListener("input",()=>{if(!bcKnown&&$("bcC").value==="sonst")$("bcC").value=guess($("bcN").value)});
+$("bcX").onclick=()=>closeSheet("bcSheet");
+$("bcAgain").onclick=()=>{closeSheet("bcSheet");startScan()};
+$("bcf").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("bcN").value.trim();if(!name||!bcCode)return;
+  const cat=$("bcC").value,qty=$("bcQ").value.trim(),code=bcCode;
+  closeSheet("bcSheet");
+  await addItem(name,qty,cat);
+  const r=await sb.from("einkauf_barcodes").upsert({code,name,cat,updated_at:new Date().toISOString()});
+  if(r.error)console.error(r.error);
+});
 
 /* ---------- Farbmodus ---------- */
 const mq=matchMedia("(prefers-color-scheme: dark)");
