@@ -132,6 +132,11 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 
 /* Navigation unten */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(4vw,10px) calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}
+.nav.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tg{width:50px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:.15s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:.15s}
+[aria-checked=true] .tg{background:var(--acc)}
+[aria-checked=true] .tg::after{transform:translateX(20px)}
 .nav button{border:0;background:none;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mute);cursor:pointer;border-radius:12px}
 .nav button[aria-current=page]{color:var(--acc);font-weight:700}
 .nav button[aria-current=page] svg{stroke-width:2.4}
@@ -323,6 +328,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
     <h2>Haushalt</h2>
     <div class="list acc">
       <button class="opt" id="hhName"><span>Name</span><span id="hhNameV">–</span></button>
+      <button class="opt" id="billToggle" role="switch" aria-checked="true"><span>Abrechnung anzeigen<small>Rechnungen erfassen und abrechnen – gilt für den ganzen Haushalt</small></span><span class="tg"></span></button>
       <button class="opt" id="hhSwitch" hidden><span>Haushalt wechseln</span><span>›</span></button>
       <button class="opt out" id="hhLeave" hidden><span>Diesen Haushalt verlassen</span><span></span></button>
     </div>
@@ -649,7 +655,7 @@ async function loadAll(){
     sb.from("einkauf_history").select("*"),
     sb.from("einkauf_members").select("email,name,is_admin").order("name"),
     sb.from("einkauf_lists").select("*").order("sort").order("created_at"),
-    sb.from("einkauf_households").select("id,name,created_at").order("created_at"),
+    sb.from("einkauf_households").select("id,name,created_at,show_bills").order("created_at"),
     sb.rpc("einkauf_my_household")
   ]);
   myHhs=e.data||[];
@@ -674,6 +680,7 @@ function subscribe(){
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_items"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_history"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_lists"},reload)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"einkauf_households"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_bills"},()=>{if(view==="bills")loadBillsSoon()})
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_settlements"},()=>{if(view==="bills")loadBillsSoon()})
     .subscribe();
@@ -873,7 +880,9 @@ $("clear").onclick=async()=>{
   if(error)return failed(error);
   purchases=null;
   const ln=(lists.find(l=>l.id===cur)||{}).name||"Einkauf";
-  toast(`Einkauf abgeschlossen – ${n} Artikel gezählt`,()=>openBill(null,{title:ln}),"Rechnung erfassen");loadAll();
+  if(billsOn())toast(`Einkauf abgeschlossen – ${n} Artikel gezählt`,()=>openBill(null,{title:ln}),"Rechnung erfassen");
+  else toast(`Einkauf abgeschlossen – ${n} Artikel gezählt`);
+  loadAll();
 };
 
 /* ---------- Statistik ---------- */
@@ -895,6 +904,7 @@ $("setBtn").onclick=()=>{setView("settings");if(isAdmin)loadHouseholds()};
 function renderHousehold(){
   $("hhNameV").textContent=hh?hh.name:"–";
   const multi=myHhs.length>1;
+  applyBillsVisible();
   $("hhChip").hidden=!multi;$("hhChipN").textContent=hh?hh.name:"";
   $("hhSwitch").hidden=!multi;$("hhLeave").hidden=!multi;
   const mine=(me||"").toLowerCase();
@@ -1011,6 +1021,22 @@ $("rsGo").onclick=async()=>{
   closeSheet("rsSheet");purchases=null;
   await loadAll();
   toast("Zurückgesetzt");
+};
+
+/* ---------- Abrechnung ein-/ausblenden ---------- */
+function billsOn(){return !hh||hh.show_bills!==false}
+function applyBillsVisible(){
+  const on=billsOn();
+  $("billBtn").hidden=!on;$("nav").classList.toggle("three",!on);
+  $("billToggle").setAttribute("aria-checked",on);
+  if(!on&&view==="bills")setView("list");
+}
+$("billToggle").onclick=async()=>{
+  if(!hh)return;
+  const on=!billsOn();hh.show_bills=on;applyBillsVisible();
+  const {error}=await sb.from("einkauf_households").update({show_bills:on}).eq("id",hh.id);
+  if(error){hh.show_bills=!on;applyBillsVisible();return failed(error)}
+  toast(on?"Abrechnung eingeblendet":"Abrechnung ausgeblendet – deine Rechnungen bleiben gespeichert");
 };
 
 /* ---------- Abrechnung ---------- */
