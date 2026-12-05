@@ -131,7 +131,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .ver{text-align:center;font-size:13px;color:var(--mute);margin-top:28px}
 
 /* Navigation unten */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(4vw,10px) calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:100%}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(4vw,10px) calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}
 .nav button{border:0;background:none;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mute);cursor:pointer;border-radius:12px}
 .nav button[aria-current=page]{color:var(--acc);font-weight:700}
 .nav button[aria-current=page] svg{stroke-width:2.4}
@@ -171,6 +171,46 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .hhpick .opt{grid-template-columns:minmax(0,1fr) 28px;padding-left:16px}
 .hhrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
 .hhrow .btn{min-height:40px;font-size:14px}
+
+/* Abrechnung */
+.bal{background:var(--ink);color:var(--bg);border-radius:20px;padding:18px 18px 16px;margin-top:10px}
+.bal .lbl{font-size:13px;opacity:.75}
+.bal .big{font-size:clamp(30px,9vw,40px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin:2px 0 12px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--bg) 22%,transparent);font-size:16px}
+.tr b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:18px}
+.tr .ar2{opacity:.6;margin:0 4px}
+.even{padding:10px 0 2px;border-top:1px solid color-mix(in srgb,var(--bg) 22%,transparent);opacity:.85}
+.pp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+.pp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.pp b{display:block;font-size:16px;color:var(--ink)}
+.pp .pos{color:#2f8a4a}.pp .neg{color:var(--acc)}
+.bacts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:14px 0 4px}
+.bacts .btn{min-height:50px;font-size:16px}
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.bill:first-child{border-top:0}
+.bill .t{font-size:16px;overflow-wrap:anywhere}
+.bill small{display:block;font-size:13px;color:var(--mute)}
+.bill b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16px}
+.bill .ph{display:inline-block;margin-left:6px;font-size:13px;color:var(--mute)}
+.bill.done{cursor:default}
+.sett{border-top:1px solid var(--line);padding:12px 14px}
+.sett:first-child{border-top:0}
+.sett summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;cursor:pointer;list-style:none;align-items:center;min-height:36px}
+.sett summary::-webkit-details-marker{display:none}
+.sett small{display:block;font-size:13px;color:var(--mute)}
+.sett .bl{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.sett .bl div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who label{display:flex!important;align-items:center;gap:6px;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px!important;color:var(--ink)!important}
+.who input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.who label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.amt{font-size:28px!important;font-weight:700;height:60px!important;font-variant-numeric:tabular-nums}
+.photo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
+.photo img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}
+.photo .btn{justify-self:start}
+.lb{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.9);display:none;align-items:center;justify-content:center;padding:16px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:8px}
 
 /* Dialoge */
 .sheet{position:fixed;inset:0;background:rgb(0 0 0/.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
@@ -249,6 +289,21 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
       <div class="head"><h2 id="cartH">Im Wagen</h2><button class="btn" id="clear">Einkauf abschließen</button></div>
       <div class="list" id="cartList"></div>
     </section>
+  </div>
+
+  <div id="billView" hidden>
+    <section class="bal" aria-live="polite">
+      <div class="lbl" id="balLbl">Offen seit der letzten Abrechnung</div>
+      <div class="big" id="balTotal">0,00 €</div>
+      <div id="balTr"></div>
+    </section>
+    <div class="pp" id="balPP"></div>
+    <div class="bacts">
+      <button class="btn pri" id="billAdd">+ Rechnung erfassen</button>
+      <button class="btn" id="settleBtn">Abrechnen</button>
+    </div>
+    <section class="grp"><h2>Offene Rechnungen</h2><div class="list" id="billList"></div></section>
+    <section class="grp" id="settBox" hidden><h2>Frühere Abrechnungen</h2><div class="list" id="settList"></div></section>
   </div>
 
   <div id="statView" hidden>
@@ -353,6 +408,7 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 <nav class="nav" id="nav" aria-label="Bereiche" hidden>
   <button id="homeBtn" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Liste</button>
   <button id="statBtn"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</button>
+  <button id="billBtn"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Abrechnung</button>
   <button id="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Einstellungen</button>
 </nav>
 
@@ -430,6 +486,27 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
   </div>
 </div>
 
+<div class="sheet" id="biSheet" role="dialog" aria-modal="true" aria-labelledby="biT">
+  <form class="panel" id="bif" autocomplete="off">
+    <h3 id="biT">Rechnung erfassen</h3>
+    <label>Betrag in €<input id="biA" class="amt" inputmode="decimal" placeholder="0,00" required></label>
+    <label>Wofür<input id="biN" maxlength="80" required placeholder="z. B. Hofer Wocheneinkauf"></label>
+    <div class="row2">
+      <label>Datum<input id="biD" type="date" required></label>
+      <label>Bezahlt von<select id="biP"></select></label>
+    </div>
+    <div><p style="margin:0 0 6px;font-size:13px">Für wen (wird gleich aufgeteilt)</p><div class="who" id="biW"></div></div>
+    <label>Notiz<input id="biNote" maxlength="200" placeholder="optional"></label>
+    <div class="photo"><img id="biImg" alt="Beleg" hidden><div><input type="file" id="biF" accept="image/*" capture="environment" hidden><button type="button" class="btn" id="biFB">Beleg fotografieren</button><button type="button" class="btn" id="biFX" hidden style="margin-left:6px">Foto entfernen</button></div></div>
+    <p class="note" id="biM" aria-live="polite"></p>
+    <div class="acts">
+      <button type="button" class="btn dan" id="biDel">Löschen</button>
+      <div><button type="button" class="btn" id="biC">Abbrechen</button><button class="btn pri" id="biS">Speichern</button></div>
+    </div>
+  </form>
+</div>
+<div class="lb" id="lb"><img id="lbImg" alt="Beleg"></div>
+
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tbtn" hidden>Rückgängig</button></div>
 </div>
 
@@ -475,8 +552,8 @@ $("ec").innerHTML=$("bcC").innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(
 
 function status(msg,warn){const s=$("status");s.textContent=msg||"";s.className="note"+(warn?" warn":"");s.hidden=!msg}
 let tT;
-function toast(msg,undo){
-  $("tmsg").textContent=msg;const b=$("tbtn");b.hidden=!undo;b.onclick=()=>{hideT();undo&&undo()};
+function toast(msg,undo,label){
+  $("tmsg").textContent=msg;const b=$("tbtn");b.hidden=!undo;b.textContent=label||"Rückgängig";b.onclick=()=>{hideT();undo&&undo()};
   $("toast").classList.add("on");clearTimeout(tT);tT=setTimeout(hideT,undo?6000:2500);
 }
 function hideT(){$("toast").classList.remove("on")}
@@ -586,6 +663,7 @@ async function loadAll(){
   }
   if(!lists.some(l=>l.id===cur)){const saved=store.get("einkauf.list."+(hh?hh.id:""));setCur(lists.some(l=>l.id===saved)?saved:(lists[0]&&lists[0].id))}
   loaded=true;status("");render();renderHousehold();
+  if(view==="bills")loadBills();
   if(view==="stats")loadStats();
 }
 let reloadT;
@@ -596,6 +674,8 @@ function subscribe(){
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_items"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_history"},reload)
     .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_lists"},reload)
+    .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_bills"},()=>{if(view==="bills")loadBillsSoon()})
+    .on("postgres_changes",{event:"*",schema:"public",table:"einkauf_settlements"},()=>{if(view==="bills")loadBillsSoon()})
     .subscribe();
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&chan)loadAll()});
@@ -792,21 +872,23 @@ $("clear").onclick=async()=>{
   $("clear").disabled=false;
   if(error)return failed(error);
   purchases=null;
-  toast(`Einkauf abgeschlossen – ${n} Artikel gezählt`);loadAll();
+  const ln=(lists.find(l=>l.id===cur)||{}).name||"Einkauf";
+  toast(`Einkauf abgeschlossen – ${n} Artikel gezählt`,()=>openBill(null,{title:ln}),"Rechnung erfassen");loadAll();
 };
 
 /* ---------- Statistik ---------- */
 function setView(v){
   view=v;
-  for(const [b,n] of [["homeBtn","list"],["statBtn","stats"],["setBtn","settings"]]){if(view===n)$(b).setAttribute("aria-current","page");else $(b).removeAttribute("aria-current")}
+  for(const [b,n] of [["homeBtn","list"],["statBtn","stats"],["billBtn","bills"],["setBtn","settings"]]){if(view===n)$(b).setAttribute("aria-current","page");else $(b).removeAttribute("aria-current")}
   $("shareBtn").hidden=view!=="list"||$("f").hidden;
-  $("listView").hidden=view!=="list";$("statView").hidden=view!=="stats";$("setView").hidden=view!=="settings";
-  $("title").textContent={list:"Einkaufsliste",stats:"Statistik",settings:"Einstellungen"}[view];
-  render();if(view==="stats")loadStats();
+  $("listView").hidden=view!=="list";$("statView").hidden=view!=="stats";$("setView").hidden=view!=="settings";$("billView").hidden=view!=="bills";
+  $("title").textContent={list:"Einkaufsliste",stats:"Statistik",settings:"Einstellungen",bills:"Abrechnung"}[view];
+  render();if(view==="stats")loadStats();if(view==="bills")loadBills();
   scrollTo(0,0);
 }
 $("homeBtn").onclick=()=>{if(view==="list")scrollTo({top:0,behavior:"smooth"});else setView("list")};
 $("statBtn").onclick=()=>setView("stats");
+$("billBtn").onclick=()=>setView("bills");
 $("setBtn").onclick=()=>{setView("settings");if(isAdmin)loadHouseholds()};
 
 /* ---------- Haushalt ---------- */
@@ -929,6 +1011,163 @@ $("rsGo").onclick=async()=>{
   closeSheet("rsSheet");purchases=null;
   await loadAll();
   toast("Zurückgesetzt");
+};
+
+/* ---------- Abrechnung ---------- */
+const eur=n=>(+n).toLocaleString("de-AT",{style:"currency",currency:"EUR"});
+const pname=e=>{const m=memberRows.find(x=>x.email.toLowerCase()===(e||"").toLowerCase());return m?m.name:(e||"").split("@")[0]};
+let bills=[],setts=[],billEdit=null,billPhoto={file:null,path:null,removed:false},blT;
+const loadBillsSoon=()=>{clearTimeout(blT);blT=setTimeout(loadBills,200)};
+async function loadBills(){
+  const [a,b]=await Promise.all([
+    sb.from("einkauf_bills").select("*").is("settlement_id",null).order("bill_date",{ascending:false}).order("created_at",{ascending:false}),
+    sb.from("einkauf_settlements").select("*").order("created_at",{ascending:false}).limit(30)
+  ]);
+  if(a.error){$("billList").innerHTML=`<p class="note warn" style="padding:12px 14px">Rechnungen konnten nicht geladen werden.</p>`;return}
+  bills=a.data;setts=b.data||[];renderBills();
+}
+/* gleiche Rechnung wie in der Datenbank: Saldo = bezahlt − Anteil; Schuldner zahlen an Gläubiger */
+function balances(list){
+  const bal=new Map(),paid=new Map(),share=new Map();
+  for(const b of list){
+    const a=+b.amount,p=b.participants||[];
+    paid.set(b.paid_by,(paid.get(b.paid_by)||0)+a);
+    for(const x of p)share.set(x,(share.get(x)||0)+a/p.length);
+  }
+  for(const k of new Set([...paid.keys(),...share.keys()]))bal.set(k,Math.round(((paid.get(k)||0)-(share.get(k)||0))*100)/100);
+  const cred=[...bal].filter(([,v])=>v>0.004).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+  const debt=[...bal].filter(([,v])=>v<-0.004).map(([k,v])=>({k,v:-v})).sort((a,b)=>b.v-a.v);
+  const tr=[];
+  for(const d of debt){let pay=d.v;for(const c of cred){if(pay<=0.004)break;if(c.v<=0.004)continue;const x=Math.min(pay,c.v);tr.push({from:d.k,to:c.k,amount:Math.round(x*100)/100});c.v-=x;pay-=x}}
+  return {bal,paid,share,tr};
+}
+function renderBills(){
+  const total=bills.reduce((s,b)=>s+ +b.amount,0);
+  $("balTotal").textContent=eur(total);
+  const {bal,paid,share,tr}=balances(bills);
+  $("balTr").innerHTML=!bills.length?`<div class="even">Keine offenen Rechnungen.</div>`:tr.length?tr.map(t=>`<div class="tr"><span>${esc(pname(t.from))}<span class="ar2">→</span>${esc(pname(t.to))}</span><b>${eur(t.amount)}</b></div>`).join(""):`<div class="even">Alles ausgeglichen – niemand schuldet etwas.</div>`;
+  const people=[...new Set([...memberRows.map(m=>m.email.toLowerCase()),...bal.keys()])];
+  $("balPP").innerHTML=bills.length?people.map(e=>{const v=bal.get(e)||0;return `<div><b>${esc(pname(e))}</b>bezahlt ${eur(paid.get(e)||0)} · Anteil ${eur(share.get(e)||0)}<br><span class="${v>0.004?"pos":v<-0.004?"neg":""}">${v>0.004?"bekommt "+eur(v):v<-0.004?"zahlt "+eur(-v):"ausgeglichen"}</span></div>`}).join(""):"";
+  $("settleBtn").disabled=!bills.length;
+  $("billList").innerHTML=bills.length?bills.map(b=>billRow(b,false)).join(""):`<div class="empty" style="padding:28px 16px">Noch keine Rechnungen. Tippe auf „+ Rechnung erfassen“ oder fotografiere den Kassenbon gleich nach dem Einkauf.</div>`;
+  $("settBox").hidden=!setts.length;
+  $("settList").innerHTML=setts.map((s,i)=>`<details class="sett" data-s="${esc(s.id)}"><summary><span>${new Date(s.created_at).toLocaleDateString("de-AT",{day:"numeric",month:"long",year:"numeric"})}<small>${s.bill_count} ${s.bill_count===1?"Rechnung":"Rechnungen"} · ${(s.transfers||[]).length?(s.transfers||[]).map(t=>`${esc(pname(t.from))} → ${esc(pname(t.to))} ${eur(t.amount)}`).join(", "):"ausgeglichen"}</small></span><b>${eur(s.total)}</b></summary><div class="bl">Lade …</div>${i===0?`<button type="button" class="btn" data-undo="1" style="margin-top:8px">Diese Abrechnung rückgängig machen</button>`:""}</details>`).join("");
+}
+function billRow(b,done){
+  const p=b.participants||[],all=memberRows.length&&p.length===memberRows.length;
+  const d=new Date(b.bill_date+"T12:00:00").toLocaleDateString("de-AT",{day:"numeric",month:"short"});
+  return `<button type="button" class="bill${done?" done":""}" data-b="${esc(b.id)}"><span><span class="t">${esc(b.title)}${b.photo_path?`<span class="ph">· Beleg</span>`:""}</span><small>${d} · ${esc(pname(b.paid_by))} hat bezahlt · für ${all?"alle":esc(p.map(pname).join(", "))}</small>${b.note?`<small>${esc(b.note)}</small>`:""}</span><b>${eur(b.amount)}</b></button>`;
+}
+$("billList").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;const bill=bills.find(x=>x.id===b.dataset.b);if(bill)openBill(bill)});
+$("settList").addEventListener("toggle",async e=>{
+  const d=e.target;if(!d.open||d.dataset.loaded)return;d.dataset.loaded="1";
+  const {data}=await sb.from("einkauf_bills").select("*").eq("settlement_id",d.dataset.s).order("bill_date");
+  d.querySelector(".bl").innerHTML=(data||[]).map(b=>`<div><span>${esc(b.title)} · ${esc(pname(b.paid_by))}${b.photo_path?` <a href="#" data-ph="${esc(b.photo_path)}">Beleg</a>`:""}</span><span>${eur(b.amount)}</span></div>`).join("")||"–";
+},true);
+$("settList").addEventListener("click",async e=>{
+  const ph=e.target.closest("[data-ph]");if(ph){e.preventDefault();showPhoto(ph.dataset.ph);return}
+  const u=e.target.closest("[data-undo]");if(!u)return;
+  if(u.dataset.armed!=="1"){u.dataset.armed="1";u.textContent="Wirklich rückgängig machen?";setTimeout(()=>{if(u.isConnected){u.dataset.armed="";u.textContent="Diese Abrechnung rückgängig machen"}},4000);return}
+  const {error}=await sb.rpc("einkauf_unsettle_last");if(error)return failed(error);
+  toast("Abrechnung rückgängig gemacht");loadBills();
+});
+let stArmed=false,stT;
+$("settleBtn").onclick=async()=>{
+  if(!bills.length)return;
+  if(!stArmed){stArmed=true;$("settleBtn").textContent="Wirklich abrechnen?";stT=setTimeout(()=>{stArmed=false;$("settleBtn").textContent="Abrechnen"},4000);toast("Nochmal tippen: alle offenen Rechnungen werden abgeschlossen");return}
+  clearTimeout(stT);stArmed=false;$("settleBtn").textContent="Abrechnen";$("settleBtn").disabled=true;
+  const {tr}=balances(bills);
+  const {error}=await sb.rpc("einkauf_settle");
+  $("settleBtn").disabled=false;
+  if(error)return failed(error);
+  toast(tr.length?"Abgerechnet: "+tr.map(t=>`${pname(t.from)} → ${pname(t.to)} ${eur(t.amount)}`).join(", "):"Abgerechnet – alles ausgeglichen");
+  loadBills();
+};
+
+/* Rechnung erfassen / bearbeiten */
+$("billAdd").onclick=()=>openBill(null);
+function openBill(b,preset){
+  billEdit=b;billPhoto={file:null,path:b?b.photo_path:null,removed:false};
+  const meMail=(me||"").toLowerCase();
+  $("biT").textContent=b?"Rechnung bearbeiten":"Rechnung erfassen";
+  $("biA").value=b?String(b.amount).replace(".",","):"";
+  $("biN").value=b?b.title:(preset&&preset.title)||"";
+  const t=new Date();$("biD").value=b?b.bill_date:`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  $("biP").innerHTML=memberRows.map(m=>`<option value="${esc(m.email.toLowerCase())}">${esc(m.name)}</option>`).join("");
+  $("biP").value=b?b.paid_by:meMail;
+  const parts=new Set(b?b.participants:memberRows.map(m=>m.email.toLowerCase()));
+  $("biW").innerHTML=memberRows.map(m=>{const e=m.email.toLowerCase();return `<label><input type="checkbox" value="${esc(e)}"${parts.has(e)?" checked":""}>${esc(m.name)}</label>`}).join("");
+  $("biNote").value=b?b.note:"";$("biM").textContent="";$("biDel").hidden=!b;$("biF").value="";
+  setPhotoPreview(null);
+  if(b&&b.photo_path)signed(b.photo_path).then(u=>{if(billEdit===b&&u)setPhotoPreview(u)});
+  if(view!=="bills")setView("bills");
+  openSheet("biSheet");if(!b)setTimeout(()=>$("biA").focus(),60);
+}
+function setPhotoPreview(url){
+  $("biImg").hidden=!url;if(url)$("biImg").src=url;else $("biImg").removeAttribute("src");
+  $("biFX").hidden=!url;$("biFB").textContent=url?"Neues Foto":"Beleg fotografieren";
+}
+const urlCache=new Map();
+async function signed(path){
+  if(urlCache.has(path))return urlCache.get(path);
+  const {data,error}=await sb.storage.from("einkauf-belege").createSignedUrl(path,3600);
+  if(error)return null;urlCache.set(path,data.signedUrl);setTimeout(()=>urlCache.delete(path),50*60*1000);return data.signedUrl;
+}
+async function showPhoto(path){const u=await signed(path);if(!u)return toast("Beleg konnte nicht geladen werden");$("lbImg").src=u;$("lb").classList.add("on")}
+$("lb").onclick=()=>$("lb").classList.remove("on");
+$("biImg").onclick=()=>{$("lbImg").src=$("biImg").src;$("lb").classList.add("on")};
+$("biFB").onclick=()=>$("biF").click();
+$("biFX").onclick=()=>{billPhoto.file=null;billPhoto.removed=true;setPhotoPreview(null)};
+$("biF").addEventListener("change",async()=>{
+  const f=$("biF").files[0];if(!f)return;
+  $("biM").className="note";$("biM").textContent="Foto wird vorbereitet …";
+  try{billPhoto.file=await shrink(f);billPhoto.removed=false;setPhotoPreview(URL.createObjectURL(billPhoto.file));$("biM").textContent=""}
+  catch(e){$("biM").className="note warn";$("biM").textContent="Foto konnte nicht gelesen werden"}
+});
+/* Foto verkleinern: max. 1600 px, JPEG – Kassenbons bleiben gut lesbar */
+async function shrink(file){
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+  const sc=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+  return await new Promise(res=>c.toBlob(res,"image/jpeg",.82));
+}
+$("biC").onclick=()=>closeSheet("biSheet");
+function parseAmount(v){const n=parseFloat(String(v).trim().replace(/\s|€/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."));return isFinite(n)?Math.round(n*100)/100:NaN}
+$("bif").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const amount=parseAmount($("biA").value);
+  const participants=[...$("biW").querySelectorAll("input:checked")].map(i=>i.value);
+  const warn=m=>{$("biM").className="note warn";$("biM").textContent=m};
+  if(!(amount>0))return warn("Bitte einen Betrag eingeben, z. B. 23,40");
+  if(!participants.length)return warn("Bitte mindestens eine Person bei „Für wen“ auswählen");
+  if(!hh)return warn("Kein Haushalt geladen");
+  $("biS").disabled=true;$("biM").className="note";$("biM").textContent="Speichern …";
+  let photo_path=billPhoto.removed?null:billPhoto.path;
+  try{
+    if(billPhoto.file){
+      const path=`${hh.id}/${crypto.randomUUID()}.jpg`;
+      const up=await sb.storage.from("einkauf-belege").upload(path,billPhoto.file,{contentType:"image/jpeg"});
+      if(up.error)throw up.error;
+      photo_path=path;
+    }
+    const row={title:$("biN").value.trim(),amount,paid_by:$("biP").value,participants,bill_date:$("biD").value,note:$("biNote").value.trim(),photo_path};
+    const old=billEdit&&billEdit.photo_path;
+    const r=billEdit?await sb.from("einkauf_bills").update(row).eq("id",billEdit.id):await sb.from("einkauf_bills").insert(row);
+    if(r.error)throw r.error;
+    if(old&&old!==photo_path)sb.storage.from("einkauf-belege").remove([old]);
+    closeSheet("biSheet");toast(billEdit?"Rechnung gespeichert":`Rechnung über ${eur(amount)} erfasst`);loadBills();
+  }catch(err){warn("Hat nicht geklappt: "+(err.message||err))}
+  finally{$("biS").disabled=false}
+});
+$("biDel").onclick=async()=>{
+  const b=billEdit;if(!b)return;
+  if($("biDel").dataset.armed!=="1"){$("biDel").dataset.armed="1";$("biDel").textContent="Wirklich löschen?";setTimeout(()=>{$("biDel").dataset.armed="";$("biDel").textContent="Löschen"},4000);return}
+  $("biDel").dataset.armed="";$("biDel").textContent="Löschen";
+  const {error}=await sb.from("einkauf_bills").delete().eq("id",b.id);
+  if(error)return failed(error);
+  if(b.photo_path)sb.storage.from("einkauf-belege").remove([b.photo_path]);
+  closeSheet("biSheet");toast("Rechnung gelöscht");loadBills();
 };
 
 /* ---------- Liste teilen ---------- */
