@@ -69,6 +69,8 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:700;lett
 .it.done .tick span::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .txt{border:0;background:none;text-align:left;padding:8px 4px;cursor:pointer;min-height:56px}
 .txt .n{font-size:17px;display:block;overflow-wrap:anywhere}
+.txt .em{display:inline-block;width:1.5em;margin-right:4px;text-align:center;font-size:19px;line-height:1}
+.grp h2 .ce{font-size:15px;font-weight:400}
 .txt .q{color:var(--acc);font-weight:700;margin-right:6px;white-space:nowrap}
 .txt .nt{display:block;font-size:14px;color:var(--ink);opacity:.75;overflow-wrap:anywhere}
 .txt .nt::before{content:"✎ ";opacity:.6}
@@ -550,8 +552,53 @@ function guess(name){
   }
   return best;
 }
+
+/* ---------- Emojis: eigene Zuordnung für deutsche/österreichische Begriffe ---------- */
+const EMO={
+ "🍎":"apfel äpfel","🍐":"birne birnen","🍌":"banane bananen","🍊":"orange orangen mandarine mandarinen clementine","🍋":"zitrone zitronen limette limetten",
+ "🍇":"trauben weintrauben","🍓":"erdbeer erdbeeren himbeer himbeeren","🫐":"heidelbeer heidelbeeren blaubeeren beeren","🍒":"kirsche kirschen weichsel",
+ "🍑":"pfirsich marille marillen nektarine","🍉":"melone wassermelone","🍍":"ananas","🥭":"mango","🥝":"kiwi","🥥":"kokos",
+ "🍅":"tomate tomaten paradeiser","🥒":"gurke gurken zucchini","🥬":"salat spinat kohl mangold rucola vogerlsalat","🥕":"karotte karotten möhre möhren",
+ "🥔":"kartoffel kartoffeln erdäpfel erdapfel","🧅":"zwiebel zwiebeln","🧄":"knoblauch","🫑":"paprika","🌶️":"chili pfefferoni","🌽":"mais kukuruz",
+ "🥦":"brokkoli karfiol","🍄":"pilze champignon champignons schwammerl","🥑":"avocado","🍆":"melanzani aubergine","🌿":"kräuter petersilie basilikum schnittlauch dill",
+ "🫒":"oliven öl olivenöl","🥜":"nüsse nuss erdnüsse walnüsse haselnüsse mandeln","🌰":"maroni kastanien",
+ "🍞":"brot toast vollkornbrot schwarzbrot","🥯":"semmel semmeln weckerl bagel","🥖":"baguette stangerl","🥐":"kipferl croissant",
+ "🥨":"brezel laugen salzstangen","🫓":"wraps tortilla fladenbrot","🥞":"palatschinken pancakes","🧇":"waffel waffeln manner",
+ "🥛":"milch joghurt jogurt topfen rahm sauerrahm obers schlagobers skyr kefir buttermilch","🧀":"käse gouda emmentaler bergkäse mozzarella feta parmesan frischkäse",
+ "🧈":"butter margarine","🥚":"eier ei",
+ "🥩":"fleisch rind steak faschiert faschiertes schwein","🍗":"huhn hendl hühner pute hähnchen","🥓":"schinken speck salami","🌭":"wurst würstel frankfurter krainer käsekrainer",
+ "🍖":"leberkäse schnitzel","🐟":"fisch forelle lachs thunfisch fischstäbchen","🦐":"garnelen shrimps",
+ "🍝":"nudeln spaghetti pasta","🍚":"reis","🌾":"mehl grieß polenta","🍬":"zucker zuckerl bonbon gummibär gummibärli","🧂":"salz pfeffer gewürz gewürze",
+ "🍯":"honig","🫙":"marmelade aufstrich nutella","☕":"kaffee kaffeebohnen","🍵":"tee","🥣":"müsli cornflakes haferflocken","🍲":"suppe brühe",
+ "🥫":"sauce soße passata dose dosen ketchup senf mayonnaise bohnen linsen kichererbsen",
+ "🍕":"pizza","🍦":"eis","🍟":"pommes","🧊":"eiswürfel tiefkühl",
+ "💧":"wasser mineral mineralwasser","🧃":"saft sirup","🍺":"bier radler","🍷":"wein rotwein weißwein spritzer","🥂":"sekt prosecco","🥤":"cola limo limonade almdudler eistee",
+ "🥃":"schnaps whisky",
+ "🍫":"schokolade schoko riegel kakao","🍪":"kekse keks","🍰":"kuchen torte","🍩":"krapfen donut","🍿":"popcorn chips",
+ "🧻":"klopapier toilettenpapier küchenrolle taschentücher","🪥":"zahnpasta zahnbürste","🧼":"seife duschgel shampoo","👶":"windel windeln feuchttücher",
+ "🧺":"waschmittel weichspüler","🧽":"spülmittel spüli geschirr tabs schwamm putzmittel","🗑️":"müllsack müllsäcke","🔋":"batterien batterie","💡":"glühbirne",
+ "🧴":"creme sonnencreme deo bodylotion","🪒":"rasierer","🩹":"pflaster","🐾":"katzenfutter hundefutter tierfutter","🌷":"blumen","🕯️":"kerzen"
+};
+const CAT_EMO={obst:"🥬",brot:"🍞",milch:"🥛",fleisch:"🥩",vorrat:"🥫",tk:"🧊",getr:"🥤",suess:"🍫",drog:"🧴",sonst:"🛒"};
+const EMO_KW=[];for(const [e,w] of Object.entries(EMO))for(const k of w.split(" "))EMO_KW.push([k,e]);
+const emoCache=new Map();
+function emojiFor(name,cat){
+  const key=(name||"").toLowerCase();
+  if(!emoCache.has(key)){
+    const toks=key.split(/[^a-zäöüß]+/).filter(Boolean);
+    let best=null,score=0;
+    for(const [k,e] of EMO_KW)for(const t of toks){
+      if(!(k.length<=3?t===k:t.includes(k)))continue;
+      const sc=k.length+(t.endsWith(k)?10:0);
+      if(sc>score){score=sc;best=e}
+    }
+    emoCache.set(key,best);
+  }
+  return emoCache.get(key)||CAT_EMO[CAT[cat]?cat:"sonst"];
+}
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
+const urlCache=new Map();
 let items=[],hist=[],lists=[],members={},memberRows=[],hh=null,myHhs=[],isAdmin=false,me=null,editing=null,loaded=false,chan=null;
 let cur=store.get("einkauf.list"),view="list",period=30,purchases=null;
 $("ec").innerHTML=$("bcC").innerHTML=CATS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join("");
@@ -695,7 +742,7 @@ function rowHTML(it){
   const who=n&&it.added_by.toLowerCase()!==me?.toLowerCase()?`von ${esc(n)}`:"";
   return `<div class="it${it.done?" done":""}" data-id="${esc(it.id)}">
     <button class="tick" data-a="tick" aria-label="${it.done?"Wieder offen":"Abhaken"}: ${esc(it.name)}"><span></span></button>
-    <button class="txt" data-a="edit"><span class="n">${it.qty?`<span class="q">${esc(it.qty)}</span>`:""}${esc(it.name)}</span>${it.note?`<span class="nt">${esc(it.note)}</span>`:""}${who?`<span class="m">${who}</span>`:""}</button>
+    <button class="txt" data-a="edit"><span class="n"><span class="em" aria-hidden="true">${emojiFor(it.name,it.cat)}</span>${it.qty?`<span class="q">${esc(it.qty)}</span>`:""}${esc(it.name)}</span>${it.note?`<span class="nt">${esc(it.note)}</span>`:""}${who?`<span class="m">${who}</span>`:""}</button>
     <button class="x" data-a="del" aria-label="${esc(it.name)} löschen">×</button>
   </div>`;
 }
@@ -718,7 +765,7 @@ function render(){
   }else{
     $("lists").innerHTML=CATS.map(([id,label,col])=>{
       const g=open.filter(i=>(CAT[i.cat]?i.cat:"sonst")===id);
-      return g.length?`<section class="grp"><h2><span style="background:${col}"></span>${esc(label)}</h2><div class="list">${g.map(rowHTML).join("")}</div></section>`:"";
+      return g.length?`<section class="grp"><h2><b class="ce" aria-hidden="true">${CAT_EMO[id]}</b>${esc(label)}</h2><div class="list">${g.map(rowHTML).join("")}</div></section>`:"";
     }).join("");
   }
   $("cart").hidden=!done.length;
@@ -729,7 +776,7 @@ function render(){
 function renderChips(){
   const onList=new Set(curItems().filter(i=>!i.done).map(i=>norm(i.name)));
   const top=hist.filter(h=>!onList.has(h.key)).sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last)).slice(0,14);
-  $("chips").innerHTML=top.map(h=>`<button class="chip" data-k="${esc(h.key)}"><i>+</i>${esc(h.name)}</button>`).join("");
+  $("chips").innerHTML=top.map(h=>`<button class="chip" data-k="${esc(h.key)}"><i>+</i>${emojiFor(h.name,h.cat)} ${esc(h.name)}</button>`).join("");
   $("chips").hidden=!top.length||$("f").hidden;
 }
 
@@ -1133,7 +1180,7 @@ function setPhotoPreview(url){
   $("biImg").hidden=!url;if(url)$("biImg").src=url;else $("biImg").removeAttribute("src");
   $("biFX").hidden=!url;$("biFB").textContent=url?"Neues Foto":"Beleg fotografieren";
 }
-const urlCache=new Map();
+
 async function signed(path){
   if(urlCache.has(path))return urlCache.get(path);
   const {data,error}=await sb.storage.from("einkauf-belege").createSignedUrl(path,3600);
@@ -1204,7 +1251,7 @@ $("shareBtn").onclick=async()=>{
   for(const [id,label] of CATS){
     const g=open.filter(i=>(CAT[i.cat]?i.cat:"sonst")===id);if(!g.length)continue;
     parts.push("",label+":");
-    for(const i of g)parts.push(`• ${i.qty?i.qty+" ":""}${i.name}${i.note?" ("+i.note+")":""}`);
+    for(const i of g)parts.push(`${emojiFor(i.name,i.cat)} ${i.qty?i.qty+" ":""}${i.name}${i.note?" ("+i.note+")":""}`);
   }
   const text=parts.join("\n");
   if(navigator.share){
@@ -1332,7 +1379,8 @@ async function onCode(code){
   const offP=offCached(code);
   const {data}=await sb.from("einkauf_barcodes").select("name,cat").eq("code",code).maybeSingle();
   if(bcCode!==code)return;
-  if(data){bcKnown=true;$("bcT").textContent="Kennen wir schon";$("bcN").value=data.name;$("bcC").value=CAT[data.cat]?data.cat:"sonst";return}
+  if(data){bcKnown=true;$("bcT").textContent="Kennen wir schon";$("bcN").value=data.name;$("bcC").value=CAT[data.cat]?data.cat:"sonst";
+    return}
   const off=await offP;
   if(bcCode!==code)return;
   if(off){$("bcT").textContent="Produkt gefunden";$("bcInfo").textContent=off.brand?`Marke: ${off.brand} · Du kannst den Namen kürzen, die App merkt ihn sich.`:"Du kannst den Namen kürzen, die App merkt ihn sich.";$("bcN").value=off.name;$("bcC").value=off.cat}
